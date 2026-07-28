@@ -1,0 +1,118 @@
+export const CLASS_INFO = {
+  A: {
+    name: "Class A",
+    shortName: "A",
+    color: "#9d7dea",
+    entry: "IFR operations only. An ATC clearance and IFR flight plan are required.",
+    weather: "VFR flight is not permitted.",
+  },
+  B: {
+    name: "Class B",
+    shortName: "B",
+    color: "#19b9e6",
+    entry: "Receive an explicit ATC clearance before entry: “Cleared into the Bravo.”",
+    weather: "Basic VFR: 3 SM visibility and clear of clouds.",
+  },
+  C: {
+    name: "Class C",
+    shortName: "C",
+    color: "#e65382",
+    entry: "Establish two-way radio communication with ATC before entry.",
+    weather: "Below 10,000 ft MSL: 3 SM and 500 below, 1,000 above, 2,000 horizontal.",
+  },
+  D: {
+    name: "Class D",
+    shortName: "D",
+    color: "#447ee7",
+    entry: "Establish two-way radio communication with the control tower before entry.",
+    weather: "Below 10,000 ft MSL: 3 SM and 500 below, 1,000 above, 2,000 horizontal.",
+  },
+  E: {
+    name: "Class E",
+    shortName: "E",
+    color: "#b951ca",
+    entry: "Ordinary VFR flight does not require an ATC clearance or radio contact.",
+    weather: "Below 10,000 ft MSL: 3 SM and 500 below, 1,000 above, 2,000 horizontal.",
+  },
+  G: {
+    name: "Class G",
+    shortName: "G",
+    color: "#29a875",
+    entry: "No ATC entry clearance or radio communication is required.",
+    weather: "Requirements vary by altitude and day or night. Check 14 CFR 91.155.",
+  },
+  X: {
+    name: "Chart check",
+    shortName: "?",
+    color: "#8d9ba3",
+    entry: "The underlying class varies by location. Consult the current chart.",
+    weather: "Use the minima for the charted class and altitude.",
+  },
+};
+
+export const SCENARIOS = {
+  bravo: {
+    code: "Scenario B",
+    title: "Class B wedding cake",
+    note: "Read each shelf from the outside in: lateral boundary, floor, then ceiling.",
+    range: 32,
+    altitudeMax: 18000,
+    facts: ["Clearance before entry", "3 SM, clear of clouds", "Mode C veil is separate"],
+    layers: [
+      { id: "b-core", cls: "B", label: "Surface core", r0: 0, r1: 5, bottom: 0, top: 10000 },
+      { id: "b-inner", cls: "B", label: "Inner shelf", r0: 5, r1: 10, bottom: 1500, top: 10000 },
+      { id: "b-mid", cls: "B", label: "Middle shelf", r0: 10, r1: 20, bottom: 3000, top: 10000 },
+      { id: "b-outer", cls: "B", label: "Outer shelf", r0: 20, r1: 30, bottom: 6000, top: 10000 },
+      { id: "b-under-1", cls: "X", label: "Below inner shelf", r0: 5, r1: 10, bottom: 0, top: 1500, underlying: true },
+      { id: "b-under-2", cls: "X", label: "Below middle shelf", r0: 10, r1: 20, bottom: 0, top: 3000, underlying: true },
+      { id: "b-under-3", cls: "X", label: "Below outer shelf", r0: 20, r1: 30, bottom: 0, top: 6000, underlying: true },
+    ],
+  },
+  charlie: {
+    code: "Scenario C",
+    title: "Class C two-tier shelf",
+    note: "A typical core and shelf model, usually centered on a radar-served towered airport.",
+    range: 16,
+    altitudeMax: 10000,
+    facts: ["Two-way radio before entry", "5 NM core", "10 NM shelf", "Radar services"],
+    layers: [
+      { id: "c-core", cls: "C", label: "Surface core", r0: 0, r1: 5, bottom: 0, top: 4000 },
+      { id: "c-shelf", cls: "C", label: "Outer shelf", r0: 5, r1: 10, bottom: 1200, top: 4000 },
+      { id: "c-under", cls: "X", label: "Below outer shelf", r0: 5, r1: 10, bottom: 0, top: 1200, underlying: true },
+      { id: "c-surround", cls: "E", label: "Surrounding Class E example", r0: 10, r1: 15, bottom: 1200, top: 10000, underlying: true },
+    ],
+  },
+  delta: {
+    code: "Scenario D",
+    title: "Class D with E/G transition",
+    note: "Trace the towered surface area, then compare the 700- and 1,200-foot Class E floors.",
+    range: 18,
+    altitudeMax: 18000,
+    facts: ["Two-way radio before entry", "Towered airport", "Class E transition areas", "Class G below"],
+    layers: [
+      { id: "d-core", cls: "D", label: "Towered surface area", r0: 0, r1: 4.5, bottom: 0, top: 2500 },
+      { id: "e-transition", cls: "E", label: "700-foot transition area", r0: 4.5, r1: 8, bottom: 700, top: 18000 },
+      { id: "e-enroute", cls: "E", label: "1,200-foot en route area", r0: 8, r1: 16, bottom: 1200, top: 18000 },
+      { id: "g-transition", cls: "G", label: "Below 700-foot Class E floor", r0: 4.5, r1: 8, bottom: 0, top: 700, underlying: true },
+      { id: "g-enroute", cls: "G", label: "Below 1,200-foot Class E floor", r0: 8, r1: 16, bottom: 0, top: 1200, underlying: true },
+    ],
+  },
+  stack: {
+    code: "Concept stack",
+    title: "A through G overview",
+    note: "A deliberately compressed comparison of the U.S. airspace hierarchy, not a real location.",
+    range: 24,
+    altitudeMax: 24000,
+    facts: ["Class A begins at 18,000 MSL", "Terminal classes vary by airport", "Class E is controlled", "Class G is uncontrolled"],
+    layers: [
+      { id: "a-stack", cls: "A", label: "Class A layer", r0: 0, r1: 22, bottom: 18000, top: 24000 },
+      { id: "b-stack", cls: "B", label: "Class B example", r0: 0, r1: 12, bottom: 3000, top: 10000 },
+      { id: "c-stack", cls: "C", label: "Class C example", r0: 12, r1: 17, bottom: 1200, top: 4000 },
+      { id: "d-stack", cls: "D", label: "Class D example", r0: 0, r1: 4, bottom: 0, top: 2500 },
+      { id: "e-stack", cls: "E", label: "Class E blanket", r0: 4, r1: 22, bottom: 1200, top: 18000 },
+      { id: "g-stack", cls: "G", label: "Class G below E", r0: 4, r1: 22, bottom: 0, top: 1200, underlying: true },
+    ],
+  },
+};
+
+export const CLASS_PRIORITY = ["A", "B", "C", "D", "E", "G", "X"];

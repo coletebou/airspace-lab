@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="An interactive 3D training model for learning the structure of U.S. airspace."
+    />
+    <meta name="theme-color" content="#091117" />
+    <link rel="icon" href="data:," />
+    <title>Airspace Lab</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Airspace Lab home">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+          <span>
+            <strong>Airspace Lab</strong>
+            <small>Terminal airspace trainer</small>
+          </span>
+        </a>
+
+        <nav class="scenario-tabs" aria-label="Training scenario">
+          <button class="scenario-tab is-active" type="button" data-scenario="bravo">
+            Bravo
+          </button>
+          <button class="scenario-tab" type="button" data-scenario="charlie">
+            Charlie
+          </button>
+          <button class="scenario-tab" type="button" data-scenario="delta">
+            Delta
+          </button>
+          <button class="scenario-tab" type="button" data-scenario="stack">
+            Full stack
+          </button>
+        </nav>
+
+        <div class="top-actions">
+          <button
+            class="icon-button"
+            id="helpButton"
+            type="button"
+            aria-label="Open controls help"
+            title="Controls help"
+          >
+            <i data-lucide="circle-help" aria-hidden="true"></i>
+          </button>
+          <a
+            class="icon-button"
+            href="https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap_3.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open FAA Aeronautical Information Manual chapter 3"
+            title="FAA AIM Chapter 3"
+          >
+            <i data-lucide="book-open" aria-hidden="true"></i>
+          </a>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="viewport" aria-label="Interactive 3D airspace scene">
+          <canvas id="scene" aria-label="Interactive 3D model of terminal airspace"></canvas>
+          <div class="webgl-fallback" id="webglFallback" hidden>
+            <i data-lucide="triangle-alert" aria-hidden="true"></i>
+            <strong>3D rendering is unavailable</strong>
+            <span>Enable WebGL or try a current browser.</span>
+          </div>
+
+          <div class="scene-heading">
+            <span class="kicker" id="scenarioCode">Scenario B</span>
+            <h1 id="scenarioTitle">Class B wedding cake</h1>
+            <p id="scenarioNote">
+              Read each shelf from the outside in: lateral boundary, floor, then ceiling.
+            </p>
+          </div>
+
+          <div class="scene-toolbar" aria-label="Camera controls">
+            <button class="tool-button is-active" type="button" data-view="perspective">
+              <i data-lucide="box" aria-hidden="true"></i>
+              <span>3D</span>
+            </button>
+            <button class="tool-button" type="button" data-view="side">
+              <i data-lucide="panel-left" aria-hidden="true"></i>
+              <span>Profile</span>
+            </button>
+            <button class="tool-button" type="button" data-view="top">
+              <i data-lucide="map" aria-hidden="true"></i>
+              <span>Chart</span>
+            </button>
+            <span class="toolbar-rule" aria-hidden="true"></span>
+            <button
+              class="tool-button tool-button--icon"
+              id="resetView"
+              type="button"
+              aria-label="Reset view"
+              title="Reset view"
+            >
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="altitude-ruler" id="altitudeRuler" aria-hidden="true">
+            <span>FL 180</span>
+            <span>10,000</span>
+            <span>5,000</span>
+            <span>SFC</span>
+          </div>
+
+          <div class="scene-legend" id="sceneLegend" aria-label="Visible airspace classes"></div>
+
+          <div class="scene-status">
+            <span><i data-lucide="mouse-pointer-2" aria-hidden="true"></i> Drag to orbit</span>
+            <span><i data-lucide="scan" aria-hidden="true"></i> Scroll to zoom</span>
+            <span class="scene-status__azimuth" id="azimuthReadout">View 320°</span>
+          </div>
+        </section>
+
+        <aside class="control-panel" aria-label="Airspace training controls">
+          <div class="panel-tabs" role="tablist" aria-label="Control panel sections">
+            <button
+              class="panel-tab is-active"
+              id="exploreTab"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="explorePanel"
+              data-panel="explorePanel"
+            >
+              Explore
+            </button>
+            <button
+              class="panel-tab"
+              id="challengeTab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="challengePanel"
+              data-panel="challengePanel"
+            >
+              Challenge
+            </button>
+            <button
+              class="panel-tab"
+              id="briefTab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="briefPanel"
+              data-panel="briefPanel"
+            >
+              Brief
+            </button>
+          </div>
+
+          <div class="panel-scroll">
+            <section
+              class="panel-view is-active"
+              id="explorePanel"
+              role="tabpanel"
+              aria-labelledby="exploreTab"
+            >
+              <div class="probe-summary" id="probeSummary" aria-live="polite"></div>
+
+              <div class="control-section">
+                <div class="section-heading">
+                  <div>
+                    <span class="eyebrow">Aircraft probe</span>
+                    <h2>Position</h2>
+                  </div>
+                  <button
+                    class="icon-button icon-button--small"
+                    id="randomPoint"
+                    type="button"
+                    aria-label="Move aircraft to a random point"
+                    title="Random point"
+                  >
+                    <i data-lucide="shuffle" aria-hidden="true"></i>
+                  </button>
+                </div>
+
+                <div class="range-field">
+                  <div class="range-label">
+                    <label for="distance">Distance from airport</label>
+                    <output id="distanceOut" for="distance">8.0 NM</output>
+                  </div>
+                  <input id="distance" type="range" min="0" max="32" step="0.1" value="8" />
+                  <div class="range-scale"><span>Airport</span><span id="distanceMax">32 NM</span></div>
+                </div>
+
+                <div class="range-field">
+                  <div class="range-label">
+                    <label for="altitude">Altitude</label>
+                    <output id="altitudeOut" for="altitude">3,500 ft MSL</output>
+                  </div>
+                  <input
+                    id="altitude"
+                    type="range"
+                    min="0"
+                    max="24000"
+                    step="100"
+                    value="3500"
+                  />
+                  <div class="range-scale"><span>Surface</span><span id="altitudeMax">24,000 ft</span></div>
+                </div>
+              </div>
+
+              <div class="control-section">
+                <div class="section-heading">
+                  <div>
+                    <span class="eyebrow">Display</span>
+                    <h2>Layers</h2>
+                  </div>
+                  <button class="text-button" id="showAllLayers" type="button">Show all</button>
+                </div>
+                <div class="layer-list" id="layerToggles"></div>
+                <div class="switch-list">
+                  <label class="switch-row">
+                    <span>
+                      <strong>Altitude cut plane</strong>
+                      <small>Trace the aircraft’s level through every shelf</small>
+                    </span>
+                    <input id="showSlice" type="checkbox" role="switch" checked />
+                  </label>
+                  <label class="switch-row">
+                    <span>
+                      <strong>Airspace labels</strong>
+                      <small>Show floor and ceiling callouts in the scene</small>
+                    </span>
+                    <input id="showLabels" type="checkbox" role="switch" checked />
+                  </label>
+                  <label class="switch-row">
+                    <span>
+                      <strong>Underlying airspace</strong>
+                      <small>Reveal the area below terminal shelves</small>
+                    </span>
+                    <input id="showUnderlying" type="checkbox" role="switch" checked />
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <section
+              class="panel-view"
+              id="challengePanel"
+              role="tabpanel"
+              aria-labelledby="challengeTab"
+              hidden
+            >
+              <div class="challenge-header">
+                <span class="eyebrow">Knowledge check</span>
+                <div class="challenge-score">
+                  <span id="scoreValue">0 / 0</span>
+                  <small>correct</small>
+                </div>
+                <h2>What airspace are you in?</h2>
+                <p id="challengePrompt"></p>
+              </div>
+              <div class="answer-grid" id="answerGrid"></div>
+              <div class="answer-feedback" id="answerFeedback" aria-live="polite" hidden></div>
+              <button class="primary-button" id="nextChallenge" type="button">
+                <span>Next point</span>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </button>
+            </section>
+
+            <section
+              class="panel-view"
+              id="briefPanel"
+              role="tabpanel"
+              aria-labelledby="briefTab"
+              hidden
+            >
+              <div class="brief-intro">
+                <span class="eyebrow">Preflight brief</span>
+                <h2 id="briefTitle">Class B wedding cake</h2>
+                <p id="briefNote"></p>
+              </div>
+              <div class="brief-steps">
+                <article>
+                  <span>1</span>
+                  <div>
+                    <h3>Find the lateral boundary</h3>
+                    <p>Measure from the primary airport, then identify the ring that contains you.</p>
+                  </div>
+                </article>
+                <article>
+                  <span>2</span>
+                  <div>
+                    <h3>Read floor over ceiling</h3>
+                    <p>On a chart, “30/15” means 3,000 ft ceiling over a 1,500 ft floor.</p>
+                  </div>
+                </article>
+                <article>
+                  <span>3</span>
+                  <div>
+                    <h3>Apply entry and weather rules</h3>
+                    <p>Class identity is only the first question. Equipment and operating rules still matter.</p>
+                  </div>
+                </article>
+              </div>
+              <div class="scenario-facts" id="scenarioFacts"></div>
+              <div class="safety-note">
+                <i data-lucide="shield-alert" aria-hidden="true"></i>
+                <div>
+                  <strong>Training model only</strong>
+                  <p>
+                    Shapes and altitudes are simplified. Fly with current charts, NOTAMs, ATC
+                    instructions, and instructor guidance.
+                  </p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </aside>
+      </main>
+
+      <dialog class="help-dialog" id="helpDialog">
+        <div class="dialog-heading">
+          <div>
+            <span class="eyebrow">Quick controls</span>
+            <h2>Move through the model</h2>
+          </div>
+          <button
+            class="icon-button"
+            id="closeHelp"
+            type="button"
+            aria-label="Close controls help"
+          >
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="shortcut-list">
+          <div><kbd>Drag</kbd><span>Orbit around the primary airport</span></div>
+          <div><kbd>Scroll</kbd><span>Zoom in and out</span></div>
+          <div><kbd>1</kbd><span>Perspective view</span></div>
+          <div><kbd>2</kbd><span>Profile view</span></div>
+          <div><kbd>3</kbd><span>Chart view</span></div>
+          <div><kbd>R</kbd><span>Reset the camera</span></div>
+        </div>
+      </dialog>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
