@@ -9,6 +9,14 @@
     "preview": "vite preview",
     "test": "node --test"
   },
+  "packageManager": "npm@12.2.3",
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": "^12.2.3",
+      "onFail": "error"
+    }
+  },
   "dependencies": {
     "lucide": "^0.468.0",
     "three": "^0.171.0"

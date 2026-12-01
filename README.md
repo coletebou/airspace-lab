@@ -16,7 +16,8 @@ An interactive 3D training model for understanding the structure of U.S. termina
 
 ## Run Locally
 
-Requires a current Node.js release.
+Requires Node.js 22.22.2+ or 24.15+ and npm 12 (`npm install -g npm@12`; Node does not bundle it yet, and an older
+npm stops with `EBADDEVENGINES`).
 
 ```bash
 npm install
